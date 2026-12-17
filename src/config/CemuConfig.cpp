@@ -294,7 +294,7 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 	auto fakemeter = parser.get("FakeMeter");
 	fake_meter.enabled = fakemeter.get("Enabled", fake_meter.enabled);
 	fake_meter.ftp_enabled = fakemeter.get("FtpEnabled", fake_meter.ftp_enabled);
-	fake_meter.ftp_port = fakemeter.get("FtpPort", fake_meter.ftp_port);
+	fake_meter.ftp_port = static_cast<uint16>(fakemeter.get("FtpPort", static_cast<uint32>(fake_meter.ftp_port.GetInitValue())));
 
 	return parser;
 }
