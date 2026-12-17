@@ -1,6 +1,8 @@
 #include "Cafe/OS/common/OSCommon.h"
+#include "Cafe/CafeSystem.h"
 #include "Cafe/HW/Espresso/PPCCallback.h"
 #include "Cafe/OS/libs/vpad/vpad.h"
+#include "Cafe/OS/libs/nsysccr/FakeMeterEngine.h"
 #include "audio/IAudioAPI.h"
 #include "Cafe/OS/libs/coreinit/coreinit_Time.h"
 #include "config/ActiveSettings.h"
@@ -215,8 +217,14 @@ namespace vpad
 		*sensitivity = g_vpad.controller_data[channel].acc_param.sensitivity;
 	}
 
+	sint32 VPADGetTVMenuStatus(sint32 channel)
+	{
+		return 0; // TV menu not open; never block GamePad IR
+	}
+
 	sint32 VPADRead(sint32 channel, VPADStatus* status, uint32 length, sint32be* error) 
 	{
+		FakeMeter::IdleTick();
 		//printf("VPADRead(%d,0x%08X,%d,0x%08x)\n", hCPU->gpr[3], hCPU->gpr[4], hCPU->gpr[5], hCPU->gpr[6]);
 		/*ppcDefineParamU32(channel, 0);
 		ppcDefineParamStructPtr(status, VPADStatus_t, 1);
@@ -1178,6 +1186,7 @@ namespace vpad
 
 		void RPLUnmapped() override
 		{
+			FakeMeter::OnGameStop();
 			coreinit::OSCancelAlarm(g_vpad.alarm.GetPtr());
 			for (uint32 channel = 0; channel < VPAD_MAX_CONTROLLERS; channel++)
 			{
@@ -1201,9 +1210,11 @@ namespace vpad
 			s_vpadStaticData.Allocate();
 			for (sint32 i = 0; i < VPAD_MAX_CONTROLLERS; i++)
 				SetChannelDefaults(i);
+			FakeMeter::OnGameStart(CafeSystem::GetForegroundTitleId());
 			cafeExportRegister("vpad", VPADSetBtnRepeat, LogType::InputAPI);
 			cafeExportRegister("vpad", VPADSetSamplingCallback, LogType::InputAPI);
 			cafeExportRegister("vpad", VPADRead, LogType::InputAPI);
+			cafeExportRegister("vpad", VPADGetTVMenuStatus, LogType::InputAPI);
 
 			osLib_addFunction("vpad", "VPADGetAccParam", vpadExport_VPADGetAccParam);
 			osLib_addFunction("vpad", "VPADSetAccParam", vpadExport_VPADSetAccParam);

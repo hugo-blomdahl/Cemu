@@ -6,6 +6,8 @@
 #include "OS/libs/dmae/dmae.h"
 #include "OS/libs/padscore/padscore.h"
 #include "OS/libs/vpad/vpad.h"
+#include "OS/libs/vpadbase/vpadbase.h"
+#include "OS/libs/nsysccr/nsysccr.h"
 #include "OS/libs/snd_core/ax.h"
 #include "OS/libs/snd_user/snd_user.h"
 #include "OS/libs/mic/mic.h"
@@ -60,6 +62,8 @@ std::span<COSModule*> GetCOSModules()
 		dmae::GetModule(),
 		padscore::GetModule(),
 		vpad::GetModule(),
+		vpadbase::GetModule(),
+		nsysccr::GetModule(),
 		snd_core::GetModuleSndCore1(),
 		snd_core::GetModuleSndCore2(),
 		snd_user::GetModuleSndUser1(),

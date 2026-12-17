@@ -36,6 +36,7 @@
 #include "Cafe/TitleList/TitleList.h"
 #include "Cafe/TitleList/SaveList.h"
 #include "Cafe/CafeSystem.h"
+#include "Cafe/OS/libs/nsysccr/FakeMeterFtp.h"
 
 wxIMPLEMENT_APP_NO_MAIN(CemuApp);
 
@@ -402,6 +403,7 @@ int CemuApp::OnExit()
 #endif
 	wxApp::OnExit();
 	wxTheClipboard->Flush();
+	FakeMeterFtp::Stop();
 	InputManager::instance().Shutdown();
 	int retValue = 0;
 	if (auto r = CafeSystem::GetForegroundTitleReturnStatus(); (LaunchSettings::GetLoadFile() || LaunchSettings::GetLoadTitleID()) && r)

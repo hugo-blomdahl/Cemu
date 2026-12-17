@@ -22,6 +22,7 @@
 
 #include "Cafe/IOSU/legacy/iosu_crypto.h"
 #include "Cafe/OS/libs/vpad/vpad.h"
+#include "Cafe/OS/libs/nsysccr/FakeMeterFtp.h"
 
 #include "audio/IAudioAPI.h"
 #include "audio/IAudioInputAPI.h"
@@ -158,6 +159,8 @@ void CemuCommonInit()
 		CafeSaveList::SetMLCPath(mlcPath);
 		CafeSaveList::Refresh();
 	}
+	// start FakeMeter FTP server if enabled in settings
+	FakeMeterFtp::UpdateFromConfig();
 }
 
 void mainEmulatorLLE();
