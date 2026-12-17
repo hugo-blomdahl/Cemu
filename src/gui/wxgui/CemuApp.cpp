@@ -16,6 +16,7 @@
 #include "Cemu/ncrypto/ncrypto.h"
 #include "wxgui/input/HotkeySettings.h"
 #include "wxgui/debugger/DebuggerWindow2.h"
+#include "Common/FileStream.h"
 #include <wx/language.h>
 
 #if ( BOOST_OS_LINUX || BOOST_OS_BSD ) && HAS_WAYLAND
@@ -35,6 +36,7 @@
 #include "Cafe/TitleList/TitleList.h"
 #include "Cafe/TitleList/SaveList.h"
 #include "Cafe/CafeSystem.h"
+#include "Cafe/OS/libs/nsysccr/FakeMeterFtp.h"
 
 wxIMPLEMENT_APP_NO_MAIN(CemuApp);
 
@@ -401,6 +403,7 @@ int CemuApp::OnExit()
 #endif
 	wxApp::OnExit();
 	wxTheClipboard->Flush();
+	FakeMeterFtp::Stop();
 	InputManager::instance().Shutdown();
 	int retValue = 0;
 	if (auto r = CafeSystem::GetForegroundTitleReturnStatus(); (LaunchSettings::GetLoadFile() || LaunchSettings::GetLoadTitleID()) && r)
@@ -561,8 +564,9 @@ bool CemuApp::CreateDefaultMLCFiles(const fs::path& mlc)
 {
 	auto CreateDirectoriesIfNotExist = [](const fs::path& path)
 	{
+		fs::path ciPath = FileStream::findPathCI(path);
 		std::error_code ec;
-		if (!fs::exists(path, ec))
+		if (!fs::exists(ciPath, ec))
 			return fs::create_directories(path, ec);
 		return true;
 	};
@@ -587,8 +591,8 @@ bool CemuApp::CreateDefaultMLCFiles(const fs::path& mlc)
 	// create sys/usr folder in mlc01
 	try
 	{
-		const auto langDir = fs::path(mlc).append("sys/title/0005001b/1005c000/content");
-		auto langFile = fs::path(langDir).append("language.txt");
+		const auto langDir = FileStream::findPathCI(fs::path(mlc).append("sys/title/0005001b/1005c000/content"));
+		auto langFile = FileStream::findPathCI(fs::path(langDir).append("language.txt"));
 		if (!fs::exists(langFile))
 		{
 			std::ofstream file(langFile);

@@ -63,6 +63,10 @@ private:
 #endif
 	wxListBox* m_game_paths;
 	wxTextCtrl* m_mlc_path;
+	wxCheckBox* m_fakemeter_enabled;
+	wxCheckBox* m_fakemeter_ftp_enabled;
+	wxSpinCtrl* m_fakemeter_ftp_port;
+	wxStaticText* m_fakemeter_ftp_status;
 
 	// Graphics
 	wxChoice* m_graphic_api, * m_graphic_device;
@@ -126,6 +130,8 @@ private:
 	void OnMLCPathClear(wxCommandEvent& event);
 	void OnShowOnlineValidator(wxCommandEvent& event);
 	void OnAccountServiceChanged(wxCommandEvent& event);
+	void OnFakeMeterSettingsChanged(wxCommandEvent& event);
+	void UpdateFakeMeterFtpStatus();
 	static wxString GetOnlineAccountErrorMessage(OnlineAccountError error);
 
 	uint32 GetSelectedAccountPersistentId();

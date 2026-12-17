@@ -371,6 +371,14 @@ add_library(CemuCafe
   OS/libs/nn_boss/nn_boss.h
   OS/libs/nn_ccr/nn_ccr.cpp
   OS/libs/nn_ccr/nn_ccr.h
+  OS/libs/nsysccr/FakeMeterEngine.cpp
+  OS/libs/nsysccr/FakeMeterEngine.h
+  OS/libs/nsysccr/FakeMeterFtp.cpp
+  OS/libs/nsysccr/FakeMeterFtp.h
+  OS/libs/nsysccr/FakeMeterInternal.h
+  OS/libs/nsysccr/FakeMeterProtocol.cpp
+  OS/libs/nsysccr/nsysccr.cpp
+  OS/libs/nsysccr/nsysccr.h
   OS/libs/nn_cmpt/nn_cmpt.cpp
   OS/libs/nn_cmpt/nn_cmpt.h
   OS/libs/nn_client_service.h
@@ -463,6 +471,8 @@ add_library(CemuCafe
   OS/libs/TCL/TCL.h
   OS/libs/vpad/vpad.cpp
   OS/libs/vpad/vpad.h
+  OS/libs/vpadbase/vpadbase.cpp
+  OS/libs/vpadbase/vpadbase.h
   OS/libs/zlib125
   OS/libs/zlib125/zlib125.cpp
   OS/libs/zlib125/zlib125.h

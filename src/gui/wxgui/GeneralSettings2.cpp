@@ -51,6 +51,7 @@
 #include "resource/embedded/resources.h"
 
 #include "Cafe/CafeSystem.h"
+#include "Cafe/OS/libs/nsysccr/FakeMeterFtp.h"
 #include "Cemu/ncrypto/ncrypto.h"
 #include "Cafe/TitleList/TitleList.h"
 #include "wxHelper.h"
@@ -306,6 +307,35 @@ wxPanel* GeneralSettings2::AddGeneralPage(wxNotebook* notebook)
 
 		box_sizer_mlc->Add(mlcPathLineSizer, 0, wxEXPAND, 5);
 		general_panel_sizer->Add(box_sizer_mlc, 0, wxEXPAND | wxALL, 5);
+	}
+
+	{
+		auto* fmBox = new wxStaticBox(panel, wxID_ANY, _("Fit Meter (FakeMeter)"));
+		auto* fmSizer = new wxStaticBoxSizer(fmBox, wxVERTICAL);
+
+		auto* fmRow = new wxBoxSizer(wxHORIZONTAL);
+		m_fakemeter_enabled = new wxCheckBox(fmBox, wxID_ANY, _("Enable virtual Fit Meter"));
+		m_fakemeter_enabled->SetToolTip(_("Emulates a Wii Fit Meter over the GamePad IR link for Wii Fit U using files in sdcard/wiiu/fake_meter/"));
+		m_fakemeter_enabled->Bind(wxEVT_CHECKBOX, &GeneralSettings2::OnFakeMeterSettingsChanged, this);
+		fmRow->Add(m_fakemeter_enabled, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+		m_fakemeter_ftp_enabled = new wxCheckBox(fmBox, wxID_ANY, _("Enable FTP server"));
+		m_fakemeter_ftp_enabled->SetToolTip(_("Runs a built-in FTP server exposing sdcard/ as /fs/vol/external01/ so the FakeMeter Android app can sync directly"));
+		m_fakemeter_ftp_enabled->Bind(wxEVT_CHECKBOX, &GeneralSettings2::OnFakeMeterSettingsChanged, this);
+		fmRow->Add(m_fakemeter_ftp_enabled, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+		fmRow->Add(new wxStaticText(fmBox, wxID_ANY, _("Port:")), 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP | wxBOTTOM, 5);
+		m_fakemeter_ftp_port = new wxSpinCtrl(fmBox, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(80, -1), wxSP_ARROW_KEYS, 1, 65535, 21);
+		m_fakemeter_ftp_port->SetToolTip(_("FTP server port (FakeMeter Android app uses port 21 by default)"));
+		m_fakemeter_ftp_port->Bind(wxEVT_SPINCTRL, &GeneralSettings2::OnFakeMeterSettingsChanged, this);
+		fmRow->Add(m_fakemeter_ftp_port, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+		fmSizer->Add(fmRow, 0, wxEXPAND, 5);
+
+		m_fakemeter_ftp_status = new wxStaticText(fmBox, wxID_ANY, _("FTP status: Stopped"));
+		fmSizer->Add(m_fakemeter_ftp_status, 0, wxLEFT | wxRIGHT | wxBOTTOM, 5);
+
+		general_panel_sizer->Add(fmSizer, 0, wxEXPAND | wxALL, 5);
 	}
 
 	{
@@ -1134,6 +1164,11 @@ void GeneralSettings2::StoreConfig()
 #endif
 	config.play_boot_sound = m_play_boot_sound->IsChecked();
 	config.disable_screensaver = m_disable_screensaver->IsChecked();
+
+	config.fake_meter.enabled = m_fakemeter_enabled->IsChecked();
+	config.fake_meter.ftp_enabled = m_fakemeter_ftp_enabled->IsChecked();
+	config.fake_meter.ftp_port = static_cast<uint16>(m_fakemeter_ftp_port->GetValue());
+	FakeMeterFtp::UpdateFromConfig();
 	// toggle while a game is running
 	if (CafeSystem::IsTitleRunning())
 	{
@@ -1893,6 +1928,11 @@ void GeneralSettings2::ApplyConfig()
 
 	m_disable_screensaver->SetValue(config.disable_screensaver);
 	m_play_boot_sound->SetValue(config.play_boot_sound);
+
+	m_fakemeter_enabled->SetValue(config.fake_meter.enabled);
+	m_fakemeter_ftp_enabled->SetValue(config.fake_meter.ftp_enabled);
+	m_fakemeter_ftp_port->SetValue(config.fake_meter.ftp_port);
+	UpdateFakeMeterFtpStatus();
 #if BOOST_OS_WINDOWS
 	m_msw_theme->SetSelection(wxGUIconfig.msw_theme);
 #endif
@@ -2506,4 +2546,22 @@ wxString GeneralSettings2::GetOnlineAccountErrorMessage(OnlineAccountError error
 		default:
 			return "no error";
 	}
+}
+
+void GeneralSettings2::OnFakeMeterSettingsChanged(wxCommandEvent& event)
+{
+	auto& config = GetConfig();
+	config.fake_meter.enabled = m_fakemeter_enabled->IsChecked();
+	config.fake_meter.ftp_enabled = m_fakemeter_ftp_enabled->IsChecked();
+	config.fake_meter.ftp_port = static_cast<uint16>(m_fakemeter_ftp_port->GetValue());
+	FakeMeterFtp::UpdateFromConfig();
+	UpdateFakeMeterFtpStatus();
+	event.Skip();
+}
+
+void GeneralSettings2::UpdateFakeMeterFtpStatus()
+{
+	if (!m_fakemeter_ftp_status)
+		return;
+	m_fakemeter_ftp_status->SetLabel(wxString::Format(_("FTP status: %s"), wxString::FromUTF8(FakeMeterFtp::GetStatusText())));
 }

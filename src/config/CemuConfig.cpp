@@ -290,6 +290,12 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 	emulated_usb_devices.emulate_infinity_base = usbdevices.get("EmulateInfinityBase", emulated_usb_devices.emulate_infinity_base);
 	emulated_usb_devices.emulate_dimensions_toypad = usbdevices.get("EmulateDimensionsToypad", emulated_usb_devices.emulate_dimensions_toypad);
 
+	// virtual Fit Meter (FakeMeter)
+	auto fakemeter = parser.get("FakeMeter");
+	fake_meter.enabled = fakemeter.get("Enabled", fake_meter.enabled);
+	fake_meter.ftp_enabled = fakemeter.get("FtpEnabled", fake_meter.ftp_enabled);
+	fake_meter.ftp_port = static_cast<uint16>(fakemeter.get("FtpPort", static_cast<uint32>(fake_meter.ftp_port.GetInitValue())));
+
 	return parser;
 }
 
@@ -454,6 +460,12 @@ XMLConfigParser CemuConfig::Save(XMLConfigParser& parser)
 	usbdevices.set("EmulateSkylanderPortal", emulated_usb_devices.emulate_skylander_portal.GetValue());
 	usbdevices.set("EmulateInfinityBase", emulated_usb_devices.emulate_infinity_base.GetValue());
 	usbdevices.set("EmulateDimensionsToypad", emulated_usb_devices.emulate_dimensions_toypad.GetValue());
+
+	// virtual Fit Meter (FakeMeter)
+	auto fakemeter = config.set("FakeMeter");
+	fakemeter.set("Enabled", fake_meter.enabled.GetValue());
+	fakemeter.set("FtpEnabled", fake_meter.ftp_enabled.GetValue());
+	fakemeter.set("FtpPort", fake_meter.ftp_port.GetValue());
 
 	return config;
 }

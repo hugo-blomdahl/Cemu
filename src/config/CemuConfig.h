@@ -536,6 +536,14 @@ struct CemuConfig
 		ConfigValue<bool> emulate_dimensions_toypad{false};
 	}emulated_usb_devices{};
 
+	// virtual Fit Meter (FakeMeter)
+	struct
+	{
+		ConfigValue<bool> enabled{false};
+		ConfigValue<bool> ftp_enabled{false};
+		ConfigValue<uint16> ftp_port{21};
+	} fake_meter{};
+
 	static int AudioChannelsToNChannels(AudioChannels kStereo)
 	{
 		switch (kStereo)
